@@ -1,0 +1,5 @@
+{
+  "name": "Taiex Vision",
+  "description": "A stunning, real-time visualization of the Taiwan Stock Exchange (TWSE) using Yahoo Finance data.",
+  "requestFramePermissions": []
+}

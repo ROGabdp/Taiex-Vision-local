@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Bangers&family=Comic+Neue:wght@400;700&family=Inter:wght@300;400;500;600;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Share Tech Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-comic: "Bangers", system-ui, cursive;
+  --font-comic-text: "Comic Neue", cursive, sans-serif;
+  --font-swiss: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  
+  --color-cyber-cyan: #00f3ff;
+  --color-cyber-pink: #ff0055;
+  --color-cyber-yellow: #fcee0a;
+  --color-cyber-black: #050505;
+  --color-cyber-dark: #0a0a0a;
+  
+  --color-comic-yellow: #FFD93D;
+  --color-comic-red: #FF6B6B;
+  --color-comic-blue: #4D96FF;
+  --color-comic-black: #1a1a1a;
+
+  --color-swiss-red: #FF3333;
+  --color-swiss-black: #000000;
+  --color-swiss-gray: #F2F2F2;
+}
+
+@layer utilities {
+  .bg-grid-pattern {
+    background-image: linear-gradient(to right, rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  
+  .bg-halftone {
+    background-image: radial-gradient(circle, #1a1a1a 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .bg-swiss-grid {
+    background-size: 100px 100px;
+    background-image:
+      linear-gradient(to right, #e5e5e5 1px, transparent 1px),
+      linear-gradient(to bottom, #e5e5e5 1px, transparent 1px);
+  }
+  
+  .comic-shadow {
+    box-shadow: 4px 4px 0px 0px #1a1a1a;
+  }
+  
+  .comic-border {
+    border: 3px solid #1a1a1a;
+  }
+  
+  .cyber-clip-tl-br {
+    clip-path: polygon(
+      10px 0, 100% 0, 
+      100% calc(100% - 10px), calc(100% - 10px) 100%, 
+      0 100%, 0 10px
+    );
+  }
+
+  .text-glow-cyan {
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
+  }
+  
+  .text-glow-pink {
+    text-shadow: 0 0 10px rgba(255, 0, 85, 0.5), 0 0 20px rgba(255, 0, 85, 0.3);
+  }
+
+  .box-glow-cyan {
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2), inset 0 0 20px rgba(0, 243, 255, 0.05);
+  }
+}
+
+body {
+  background-color: var(--color-cyber-black);
+  color: #e0e0e0;
+  overflow-x: hidden;
+}
+
+/* Scanline effect */
+.scanlines::before {
+  content: " ";
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 50;
+  background-size: 100% 2px, 3px 100%;
+  pointer-events: none;
+}
