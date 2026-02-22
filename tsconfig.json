@@ -15,5 +15,6 @@
     "paths": {
       "@/*": ["src/*"]
     }
-  }
+  },
+  "exclude": ["references", "dist", "node_modules"]
 }

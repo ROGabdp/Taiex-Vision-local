@@ -4,15 +4,12 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  BarChart,
   Bar,
   ComposedChart,
-  Cell,
-  ReferenceLine,
 } from "recharts";
 import { format } from "date-fns";
-import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/context/ThemeContext";
 
 interface StockData {
   date: string;
@@ -27,277 +24,235 @@ interface StockChartProps {
   data: StockData[];
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    const data = payload[0].payload;
-    const isUp = data.close >= data.open;
+const CustomTooltip = ({ active, payload }: any) => {
+  const { theme } = useTheme();
+
+  if (!active || !payload || payload.length === 0) return null;
+
+  const row = payload[0]?.payload;
+  if (!row) return null;
+
+  const isUp = row.close >= row.open;
+
+  if (theme === "ikeda") {
     return (
-      <div className="bg-zinc-900/90 backdrop-blur-md border border-white/10 p-4 rounded-xl shadow-2xl">
-        <p className="text-zinc-400 text-xs mb-2 font-mono">
-          {format(new Date(data.date), "MMM dd, yyyy")}
-        </p>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm font-mono">
-          <span className="text-zinc-500">Open</span>
-          <span className="text-white text-right">{data.open.toFixed(2)}</span>
-          <span className="text-zinc-500">High</span>
-          <span className="text-white text-right">{data.high.toFixed(2)}</span>
-          <span className="text-zinc-500">Low</span>
-          <span className="text-white text-right">{data.low.toFixed(2)}</span>
-          <span className="text-zinc-500">Close</span>
-          <span
-            className={cn(
-              "text-right font-bold",
-              isUp ? "text-emerald-400" : "text-rose-400"
-            )}
-          >
-            {data.close.toFixed(2)}
+      <div className="bg-black border border-white p-2 min-w-[150px]">
+        <div className="border-b border-white pb-1 mb-2 flex justify-between">
+          <span className="text-[9px] font-mono text-white tracking-widest">COORD</span>
+          <span className="text-[9px] font-mono text-white tracking-widest">
+            {format(new Date(row.date), "yyyyMMdd")}
           </span>
-          <span className="text-zinc-500 mt-2">Volume</span>
-          <span className="text-zinc-300 text-right mt-2">
-            {(data.volume / 1000000).toFixed(1)}M
-          </span>
+        </div>
+        <div className="flex flex-col gap-1 text-[9px] font-mono text-white tracking-widest">
+          <div className="flex justify-between"><span>O</span><span>{row.open.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span>H</span><span>{row.high.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span>L</span><span>{row.low.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span>C</span><span>{row.close.toFixed(2)}</span></div>
         </div>
       </div>
     );
   }
-  return null;
+
+  if (theme === "swiss") {
+    return (
+      <div className="bg-white border border-black p-6 min-w-[200px]">
+        <div className="mb-4 border-b border-black pb-2">
+          <p className="text-black text-xs font-swiss font-bold uppercase tracking-widest">
+            {format(new Date(row.date), "dd.MM.yyyy")}
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm font-swiss text-black">
+          <span className="font-bold">OPEN</span><span className="text-right font-mono">{row.open.toFixed(2)}</span>
+          <span className="font-bold">HIGH</span><span className="text-right font-mono">{row.high.toFixed(2)}</span>
+          <span className="font-bold">LOW</span><span className="text-right font-mono">{row.low.toFixed(2)}</span>
+          <span className="font-bold">CLOSE</span><span className="text-right font-mono font-bold">{row.close.toFixed(2)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme === "comic") {
+    return (
+      <div className="bg-white border-4 border-black p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-lg">
+        <div className="flex items-center justify-between mb-2 border-b-2 border-black pb-2">
+          <p className="text-black text-sm font-comic-text font-bold">{format(new Date(row.date), "MMMM dd")}</p>
+          <div className={cn("w-3 h-3 rounded-full border-2 border-black", isUp ? "bg-green-400" : "bg-comic-red")} />
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm font-comic-text font-bold text-black">
+          <span>OPEN:</span><span className="text-right">{row.open.toFixed(0)}</span>
+          <span>HIGH:</span><span className="text-right">{row.high.toFixed(0)}</span>
+          <span>LOW:</span><span className="text-right">{row.low.toFixed(0)}</span>
+          <span className="bg-black text-white px-1 -ml-1">CLOSE:</span><span className="text-right">{row.close.toFixed(0)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (theme === "cyberpunk") {
+    return (
+      <div className="bg-cyber-black/90 backdrop-blur-md border border-cyber-cyan/30 p-4 shadow-[0_0_20px_rgba(0,243,255,0.1)] cyber-clip-tl-br">
+        <div className="flex items-center justify-between mb-2 border-b border-white/10 pb-2">
+          <p className="text-cyber-cyan text-xs font-mono tracking-wider">{format(new Date(row.date), "yyyy.MM.dd")}</p>
+          <div className={cn("w-2 h-2 rounded-full", isUp ? "bg-emerald-400" : "bg-cyber-pink")} />
+        </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs font-mono">
+          <span className="text-zinc-500 uppercase">Open</span><span className="text-white text-right">{row.open.toFixed(2)}</span>
+          <span className="text-zinc-500 uppercase">High</span><span className="text-white text-right">{row.high.toFixed(2)}</span>
+          <span className="text-zinc-500 uppercase">Low</span><span className="text-white text-right">{row.low.toFixed(2)}</span>
+          <span className="text-zinc-500 uppercase">Close</span><span className={cn("text-right font-bold", isUp ? "text-emerald-400" : "text-cyber-pink")}>{row.close.toFixed(2)}</span>
+          <span className="text-zinc-500 mt-2 uppercase">Vol</span><span className="text-cyber-cyan text-right mt-2">{(row.volume / 1000000).toFixed(1)}M</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-zinc-900/90 backdrop-blur-md border border-white/10 p-4 rounded-xl shadow-2xl">
+      <p className="text-zinc-400 text-xs mb-2 font-mono">{format(new Date(row.date), "MMM dd, yyyy")}</p>
+      <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm font-mono">
+        <span className="text-zinc-500">Open</span><span className="text-white text-right">{row.open.toFixed(2)}</span>
+        <span className="text-zinc-500">High</span><span className="text-white text-right">{row.high.toFixed(2)}</span>
+        <span className="text-zinc-500">Low</span><span className="text-white text-right">{row.low.toFixed(2)}</span>
+        <span className="text-zinc-500">Close</span><span className={cn("text-right font-bold", isUp ? "text-emerald-400" : "text-rose-400")}>{row.close.toFixed(2)}</span>
+        <span className="text-zinc-500 mt-2">Volume</span><span className="text-zinc-300 text-right mt-2">{(row.volume / 1000000).toFixed(1)}M</span>
+      </div>
+    </div>
+  );
 };
 
-// Custom Candle Shape
 const Candle = (props: any) => {
-  const { x, y, width, height, low, high, open, close } = props;
+  const { theme } = useTheme();
+  const { x, y, width, height, payload } = props;
+
+  if (!payload || width <= 0 || height <= 0) return null;
+
+  const { open, close, high, low } = payload;
+  if ([open, close, high, low].some((v) => typeof v !== "number")) return null;
+
   const isUp = close >= open;
-  const color = isUp ? "#34d399" : "#fb7185"; // emerald-400 : rose-400
-  const bodyTop = isUp ? close : open;
-  const bodyBottom = isUp ? open : close;
-  
-  // Calculate pixel positions for high/low wicks
-  // Recharts passes scaled values, but we need to be careful. 
-  // Actually, Recharts 'y' is the top of the bar, 'height' is the height.
-  // But for a custom shape in a Bar chart or Composed chart, it's tricky to get exact wick coords without scale.
-  // A better approach for Candles in Recharts is using the 'ErrorBar' or composed shapes, 
-  // OR just drawing SVG lines if we have the scale.
-  
-  // Alternative: Use two bars? No.
-  // Let's stick to a simplified approach:
-  // We will use a ComposedChart.
-  // The "Bar" will represent the Body (Open-Close).
-  // We need a way to draw the Wicks (High-Low).
-  // We can use 'ErrorBar' but it's finicky.
-  // Let's try a custom shape that draws the whole candle.
-  
-  // However, props.y and props.height in a Bar chart correspond to the value passed to dataKey.
-  // If we pass [min, max] to dataKey, it's a range bar.
-  // Recharts doesn't natively support Candlestick easily without a library wrapper or custom SVG.
-  // Let's use the Custom Shape approach with the YAxis scale.
-  
-  // Wait, Recharts doesn't pass the scale function to the shape prop directly easily.
-  // A common hack is to use a Bar for the body and ErrorBar for wicks, or just SVG paths.
-  
-  // Let's try a standard trick: 
-  // 1. Bar for the range between Open and Close.
-  // 2. ErrorBar for High/Low? No, ErrorBar is symmetric.
-  
-  // Better plan:
-  // Use a ComposedChart.
-  // Series 1: Bar (Range: [Min(Open, Close), Max(Open, Close)]) - This is the Body.
-  // Series 2: Line? No.
-  
-  // Actually, let's just use a custom shape on a Bar that covers the whole range [Low, High]
-  // and draws the body inside it? No, that messes up the scale.
-  
-  // Let's use the "Bar with custom shape" method where we pass all OHLC data to the shape.
-  // We need to know the Y-scale.
-  
-  // SIMPLER VISUALIZATION FOR "EYE-CATCHING":
-  // A beautiful Area Chart with a gradient is often more "eye-catching" than a raw candlestick for general audiences,
-  // but "OHLC" was requested.
-  // Let's do a Candlestick chart properly.
-  
-  // To do Candlestick in Recharts:
-  // We need to calculate the coordinates.
-  // Let's assume we use a Bar chart where the bar represents the High-Low range (invisible?) 
-  // and we draw the candle on top?
-  
-  // Actually, there is a simpler way.
-  // We can use `recharts` <Bar dataKey="high" /> ... this is getting complicated.
-  // Let's use a standard library pattern:
-  // We will use a ComposedChart.
-  // We will use a <Bar> for the body. The dataKey will be an array [min, max].
-  // We will use <ErrorBar> for wicks? No.
-  
-  // Let's go with a custom shape.
-  // The Bar will accept `dataKey` as the `high` value to set the top, but that's wrong.
-  
-  // Okay, let's look at how to do it robustly.
-  // We will use a <Bar> with `dataKey="range"` where range is `[low, high]`.
-  // Inside the custom shape, we will draw the wicks and the body.
-  // BUT, we need `open` and `close` in the shape props.
-  // We can pass them in the data payload.
-  
-  const { payload, yAxis } = props; // yAxis scale might not be available directly in all versions.
-  
-  // Let's try a different visual:
-  // A "Hollow Candle" effect using SVG.
-  // We will use a Bar chart where the bar is the full Low-High range, but invisible (opacity 0).
-  // Then we render a custom shape that draws the wick and body.
-  
-  // Props received by custom shape in Bar:
-  // x, y, width, height (of the bar defined by dataKey).
-  // If dataKey is [low, high], then y is top (high), height is (high-low).
-  
-  // So:
-  // 1. Prepare data: add `range: [low, high]` to each data point.
-  // 2. Bar dataKey="range".
-  // 3. Shape draws the wick (center line) and body (rect).
-  
-  // Coordinates:
-  // y is the top pixel (High).
-  // height is the pixel height (High - Low).
-  // bottom pixel is y + height (Low).
-  
-  // We need pixel positions for Open and Close.
-  // Since we don't have the scale function easily, we can estimate relative position?
-  // No, that's inaccurate.
-  
-  // Trick:
-  // We can't easily get the scale in the shape.
-  // HOWEVER, we can calculate the ratio.
-  // pixel_per_unit = height / (high - low)
-  // open_offset = (high - open) * pixel_per_unit
-  // close_offset = (high - close) * pixel_per_unit
-  
-  // This works perfectly!
-  
-  const pixelHeight = height;
   const valueRange = high - low;
-  if (valueRange === 0) return null;
-  
-  const pixelsPerUnit = pixelHeight / valueRange;
-  
+  if (valueRange <= 0) return null;
+
+  const pixelsPerUnit = height / valueRange;
   const openOffset = (high - open) * pixelsPerUnit;
   const closeOffset = (high - close) * pixelsPerUnit;
-  
   const bodyTopOffset = Math.min(openOffset, closeOffset);
-  const bodyHeight = Math.abs(openOffset - closeOffset);
-  const bodyBottomOffset = bodyTopOffset + bodyHeight;
-  
-  // Wick is a line from 0 to pixelHeight in the center.
-  // Body is a rect from bodyTopOffset to bodyBottomOffset.
-  
+  const bodyHeight = Math.max(Math.abs(openOffset - closeOffset), 1);
+
+  if (theme === "ikeda") {
+    return (
+      <g>
+        <line x1={x + width / 2} y1={y} x2={x + width / 2} y2={y + height} stroke="#ffffff" strokeWidth={1} />
+        <rect x={x} y={y + bodyTopOffset} width={width} height={bodyHeight} fill={isUp ? "#000000" : "#ffffff"} stroke="#ffffff" strokeWidth={1} />
+      </g>
+    );
+  }
+
+  if (theme === "comic") {
+    const color = isUp ? "#4ade80" : "#FF6B6B";
+    return (
+      <g>
+        <line x1={x + width / 2} y1={y} x2={x + width / 2} y2={y + height} stroke="#000" strokeWidth={2} strokeLinecap="round" />
+        <rect x={x} y={y + bodyTopOffset} width={width} height={Math.max(bodyHeight, 4)} fill={color} stroke="#000" strokeWidth={2} rx={2} />
+      </g>
+    );
+  }
+
+  if (theme === "cyberpunk") {
+    const color = isUp ? "#34d399" : "#ff0055";
+    return (
+      <g>
+        <line x1={x + width / 2} y1={y} x2={x + width / 2} y2={y + height} stroke={color} strokeWidth={1} opacity={0.8} />
+        <rect x={x} y={y + bodyTopOffset} width={width} height={bodyHeight} fill={isUp ? "transparent" : color} stroke={color} strokeWidth={1.5} />
+        <rect x={x} y={y + bodyTopOffset} width={width} height={bodyHeight} fill={color} opacity={0.15} filter="blur(2px)" />
+      </g>
+    );
+  }
+
+  const color = isUp ? "#34d399" : "#fb7185";
   return (
     <g>
-      {/* Wick */}
-      <line
-        x1={x + width / 2}
-        y1={y}
-        x2={x + width / 2}
-        y2={y + height}
-        stroke={color}
-        strokeWidth={1.5}
-        opacity={0.8}
-      />
-      {/* Body */}
-      <rect
-        x={x}
-        y={y + bodyTopOffset}
-        width={width}
-        height={Math.max(bodyHeight, 1)} // Ensure at least 1px
-        fill={color}
-        rx={1}
-        stroke={color}
-        strokeWidth={1}
-        className="drop-shadow-[0_0_3px_rgba(0,0,0,0.5)]"
-      />
-      {/* Glow effect for eye-catching look */}
-      <rect
-        x={x}
-        y={y + bodyTopOffset}
-        width={width}
-        height={Math.max(bodyHeight, 1)}
-        fill={color}
-        opacity={0.2}
-        filter="blur(4px)"
-      />
+      <line x1={x + width / 2} y1={y} x2={x + width / 2} y2={y + height} stroke={color} strokeWidth={1.5} opacity={0.8} />
+      <rect x={x} y={y + bodyTopOffset} width={width} height={bodyHeight} fill={color} rx={1} stroke={color} strokeWidth={1} />
+      <rect x={x} y={y + bodyTopOffset} width={width} height={bodyHeight} fill={color} opacity={0.2} filter="blur(4px)" />
     </g>
   );
 };
 
-export default function StockChart({ data }: StockChartProps) {
-  // Prepare data for the chart
-  const processedData = data.map((d) => ({
-    ...d,
-    range: [d.low, d.high] as [number, number], // For the candle range
-  }));
+function NoDataPanel() {
+  const { theme } = useTheme();
+  const base = theme === "swiss" ? "bg-white text-black border-black" : "bg-black/40 text-zinc-400 border-white/10";
+  return (
+    <div className={cn("h-[500px] w-full border rounded-xl flex items-center justify-center text-sm font-mono", base)}>
+      No market data available
+    </div>
+  );
+}
 
-  // Calculate domain for Y axis to zoom in
-  const minLow = Math.min(...data.map((d) => d.low));
-  const maxHigh = Math.max(...data.map((d) => d.high));
-  const padding = (maxHigh - minLow) * 0.1;
+export default function StockChart({ data }: StockChartProps) {
+  const { theme } = useTheme();
+
+  if (!data || data.length === 0) {
+    return <NoDataPanel />;
+  }
+
+  const processedData = data.map((d) => ({ ...d, range: [d.low, d.high] as [number, number] }));
+
+  const lows = data.map((d) => d.low).filter((v) => Number.isFinite(v));
+  const highs = data.map((d) => d.high).filter((v) => Number.isFinite(v));
+  const volumes = data.map((d) => d.volume).filter((v) => Number.isFinite(v));
+
+  if (lows.length === 0 || highs.length === 0) {
+    return <NoDataPanel />;
+  }
+
+  const minLow = Math.min(...lows);
+  const maxHigh = Math.max(...highs);
+  const span = Math.max(maxHigh - minLow, 1);
+  const padding = span * 0.1;
+  const volumeMax = Math.max(...volumes, 1);
+
+  const axisTick = theme === "swiss" ? { fill: "#111", fontSize: 11, fontFamily: "Inter" } : { fill: "#71717a", fontSize: 11, fontFamily: "monospace" };
+  const gridStroke = theme === "ikeda" ? "#ffffff" : theme === "swiss" ? "#d4d4d4" : "#27272a";
 
   return (
-    <div className="w-full h-[500px] relative group">
+    <div className={cn("w-full h-[500px] relative group", theme === "comic" ? "bg-white border-4 border-black rounded-xl p-4" : "") }>
+      {theme === "comic" && <div className="absolute inset-0 bg-halftone opacity-10 pointer-events-none" />}
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={processedData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
           <defs>
-            <linearGradient id="volumeGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#3f3f46" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="#3f3f46" stopOpacity={0} />
+            <linearGradient id="volumeGradientTheme" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={theme === "cyberpunk" ? "#00f3ff" : "#3f3f46"} stopOpacity={theme === "cyberpunk" ? 0.2 : 0.3} />
+              <stop offset="95%" stopColor={theme === "cyberpunk" ? "#00f3ff" : "#3f3f46"} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid
-            strokeDasharray="3 3"
-            stroke="#27272a"
-            vertical={false}
-            opacity={0.5}
-          />
+          <CartesianGrid strokeDasharray={theme === "ikeda" ? "1 1" : "3 3"} stroke={gridStroke} vertical={theme !== "default"} opacity={theme === "ikeda" ? 0.2 : 0.5} />
           <XAxis
             dataKey="date"
-            tickFormatter={(date) => format(new Date(date), "MMM dd")}
-            stroke="#52525b"
-            tick={{ fill: "#71717a", fontSize: 11, fontFamily: "monospace" }}
+            tickFormatter={(date) => format(new Date(date), theme === "ikeda" ? "MM.dd" : "MMM dd")}
+            stroke={theme === "ikeda" ? "#ffffff" : theme === "swiss" ? "#222" : "#52525b"}
+            tick={axisTick}
             minTickGap={30}
-            axisLine={false}
-            tickLine={false}
+            axisLine={theme === "ikeda"}
+            tickLine={theme === "ikeda"}
             dy={10}
           />
           <YAxis
             domain={[minLow - padding, maxHigh + padding]}
-            stroke="#52525b"
-            tick={{ fill: "#71717a", fontSize: 11, fontFamily: "monospace" }}
-            tickFormatter={(val) => val.toFixed(0)}
-            axisLine={false}
-            tickLine={false}
+            stroke={theme === "ikeda" ? "#ffffff" : theme === "swiss" ? "#222" : "#52525b"}
+            tick={axisTick}
+            tickFormatter={(val) => Number(val).toFixed(0)}
+            axisLine={theme === "ikeda"}
+            tickLine={theme === "ikeda"}
             orientation="right"
             dx={5}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#52525b", strokeWidth: 1, strokeDasharray: "4 4" }} />
-          
-          {/* Volume Bar (Background) */}
-          <Bar
-            dataKey="volume"
-            yAxisId="volumeAxis"
-            fill="url(#volumeGradient)"
-            barSize={20}
-            radius={[4, 4, 0, 0]}
-          />
-          
-          {/* Invisible Y Axis for Volume to scale it down */}
-          <YAxis
-            yAxisId="volumeAxis"
-            orientation="left"
-            show={false}
-            domain={[0, Math.max(...data.map(d => d.volume)) * 4]} // Push volume down
-          />
+          <Tooltip content={<CustomTooltip />} cursor={{ stroke: theme === "cyberpunk" ? "#00f3ff" : "#52525b", strokeWidth: 1, strokeDasharray: "4 4" }} />
 
-          {/* Candlesticks */}
-          <Bar
-            dataKey="range"
-            shape={<Candle />}
-            barSize={12}
-            isAnimationActive={true}
-            animationDuration={1000}
-          />
+          <Bar dataKey="volume" yAxisId="volumeAxis" fill="url(#volumeGradientTheme)" barSize={theme === "ikeda" ? 2 : 20} radius={theme === "default" ? [4, 4, 0, 0] : undefined} />
+          <YAxis yAxisId="volumeAxis" orientation="left" show={false} domain={[0, volumeMax * 4]} />
+
+          <Bar dataKey="range" shape={<Candle />} barSize={theme === "ikeda" ? 3 : theme === "comic" ? 14 : 12} isAnimationActive={theme !== "ikeda"} animationDuration={1000} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
